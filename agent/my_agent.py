@@ -18,7 +18,7 @@ class MyAgent(Agent):
         """
         pass
 
-    def save_information(self, last_robot):
+    def save_information(self, last_robot):  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         Draw the trajectory of the robot onto the environment surface.
         """
