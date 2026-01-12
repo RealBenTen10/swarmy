@@ -4,10 +4,7 @@ import numpy as np
 
 
 class ClusteringAgent(Agent):
-    """
-    Agent for object clustering simulation.
-    Tracks whether the agent is carrying an object.
-    """
+
     def __init__(self, environment, controller, sensor, config):
         super().__init__(environment, controller, sensor, config)
         

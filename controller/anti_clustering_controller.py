@@ -5,10 +5,6 @@ import numpy as np
 
 
 class AntiClusteringController(Actuation):
-    """
-    Controller for anti-agents in object clustering.
-    Inverts pick/drop probabilities: picks in dense areas, drops in sparse areas.
-    """
 
     def __init__(self, agent, config):
         super().__init__(agent)
