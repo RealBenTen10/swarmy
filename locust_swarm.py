@@ -1,7 +1,4 @@
-"""
-Locust Swarm Simulation on a Ring
-Implements the locust swarm dynamics model as described in Task 7.
-"""
+
 
 import numpy as np
 import random
@@ -16,10 +13,8 @@ class LocustSwarm:
     """
     
     def __init__(self, N: int = 20, r: float = 0.045, P: float = 0.015, 
-                 speed: float = 0.001, C: float = 1.0, seed: int = None):
-        """
-        Initialize the locust swarm.
-        
+                 speed: float = 0.001, C: float = 1.0, seed: int = None):  # pyright: ignore[reportArgumentType]
+        """        
         Args:
             N: Number of locusts
             r: Perception range
@@ -49,7 +44,6 @@ class LocustSwarm:
     
     def ring_distance(self, x1: float, x2: float) -> float:
         """
-        Compute the shortest distance between two points on a ring.
         
         Args:
             x1, x2: Positions on the ring [0, 1)
@@ -62,7 +56,6 @@ class LocustSwarm:
     
     def get_neighbors(self, i: int) -> List[int]:
         """
-        Get indices of locusts within perception range r of locust i.
         
         Args:
             i: Index of the locust
@@ -80,7 +73,6 @@ class LocustSwarm:
     
     def step(self):
         """
-        Perform one time step of the simulation.
         Implements:
         1. Neighborhood and majority rule
         2. Spontaneous switching
@@ -161,7 +153,7 @@ def simulate_full_swarm(N: int, T: int, params: Dict) -> Tuple[np.ndarray, np.nd
     C = params.get('C', 1.0)
     seed = params.get('seed', None)
     
-    swarm = LocustSwarm(N=N, r=r, P=P, speed=speed, C=C, seed=seed)
+    swarm = LocustSwarm(N=N, r=r, P=P, speed=speed, C=C, seed=seed)  # pyright: ignore[reportArgumentType]
     
     # Store full history
     x_history = [swarm.x.copy()]
@@ -223,7 +215,6 @@ def gather_transitions(N: int, n_runs: int, T: int, params: Dict) -> Tuple[np.nd
 
 def compute_transition_probabilities(A: np.ndarray, M: np.ndarray) -> np.ndarray:
     """
-    Compute transition probability matrix from transition counts and state occurrences.
     
     Args:
         A: Transition count matrix A[i][j]
@@ -245,7 +236,7 @@ def compute_transition_probabilities(A: np.ndarray, M: np.ndarray) -> np.ndarray
     return P
 
 
-def simulate_markov_chain(P: np.ndarray, T: int, L0: int = None, seed: int = None) -> List[int]:
+def simulate_markov_chain(P: np.ndarray, T: int, L0: int = None, seed: int = None) -> List[int]:  # pyright: ignore[reportArgumentType]
     """
     Simulate the reduced 1D Markov chain model.
     

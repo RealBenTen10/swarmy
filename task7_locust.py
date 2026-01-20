@@ -1,12 +1,3 @@
-"""
-Task 7: Locust Swarm Simulation
-Implements all subtasks:
-- 7.1a: Basic swarm dynamics and plot L_t vs t
-- 7.1b: Transition histogram
-- 7.1c: Reduced Markov model
-- 7.2: Global switching measurement
-"""
-
 import numpy as np
 import matplotlib.pyplot as plt
 import os
@@ -28,9 +19,6 @@ DEFAULT_PARAMS = {
 
 
 def task_7_1a():
-    """
-    Task 7.1a: Implement basic swarm dynamics and plot L_t vs t for one run.
-    """
     print("=" * 60)
     print("Task 7.1a: Basic Swarm Dynamics")
     print("=" * 60)
@@ -67,9 +55,7 @@ def task_7_1a():
 
 
 def task_7_1b():
-    """
-    Task 7.1b: Build transition histogram A[L_t, L_{t+1}]
-    """
+
     print("=" * 60)
     print("Task 7.1b: Transition Histogram")
     print("=" * 60)
@@ -111,9 +97,7 @@ def task_7_1b():
 
 
 def task_7_1c():
-    """
-    Task 7.1c: Compute transition probabilities and simulate reduced Markov model.
-    """
+
     print("=" * 60)
     print("Task 7.1c: Reduced Markov Model")
     print("=" * 60)
@@ -188,9 +172,7 @@ def task_7_1c():
 
 
 def task_7_2():
-    """
-    Task 7.2: Measure global switching behavior for variable swarm sizes.
-    """
+
     print("=" * 60)
     print("Task 7.2: Global Switching Measurement")
     print("=" * 60)
