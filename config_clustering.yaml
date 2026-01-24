@@ -15,7 +15,7 @@ n_objects: 400  # Number of objects (wood chips) to place initially
 vision_radius: 1  # Vision radius for density calculation (Moore neighborhood)
 
 # Robot parameters
-number_of_agents: 100  # Total number of agents
+number_of_agents: 20  # Total number of agents
 default_velocity: 2  # Movement velocity
 default_angle_velocity: 2  # Angular velocity for turning
 
