@@ -1,7 +1,3 @@
-"""
-Task 9: Foraging Experiment
-Runs experiments with different swarm sizes and measures performance.
-"""
 import yaml
 import sys
 import numpy as np

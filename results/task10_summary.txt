@@ -1,0 +1,11 @@
+Task 10.1 urn model fit
+N = 50, C = 0.5, r = 0.045, P = 0.15
+Speed = 0.01
+
+Fitted scaling constant c = 0.1627
+Fitted feedback intensity phi = 1.0000
+
+Approximate fixed points L* with ΔL(L*) ≈ 0:
+  L* ≈ 6.92  (s* ≈ 0.138)
+  L* ≈ 23.80  (s* ≈ 0.476)
+  L* ≈ 43.09  (s* ≈ 0.862)

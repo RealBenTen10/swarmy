@@ -1,0 +1,126 @@
+\documentclass[a4paper]{article}
+\usepackage{student}
+
+% Metadata
+\date{\today}
+\setmodule{INF-16520: Collective robotics and scalability}
+\setterm{Winter Semester, 2025}
+
+%-------------------------------%
+% Other details
+%-------------------------------%
+\title{Assignment 10: Urn model for locust scenario}
+\setmembername{first\_name last\_name, first\_name last\_name}  % Replace with group member names
+\setmemberuid{u1234567, u7654321}  % Replace with group member uids (same order)
+
+%-------------------------------%
+% Add / Delete commands and packages
+% TODO: Add / Delete here as you need
+%-------------------------------%
+\usepackage{amsmath,amssymb,bm}
+
+
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\T}{\top}
+
+\newcommand{\expdist}[2]{%
+        \normalfont{\textsc{Exp}}(#1, #2)%
+    }
+\newcommand{\expparam}{\bm \lambda}
+\newcommand{\Expparam}{\bm \Lambda}
+\newcommand{\natparam}{\bm \eta}
+\newcommand{\Natparam}{\bm H}
+\newcommand{\sufstat}{\bm u}
+
+% Main document
+\begin{document}
+% Add header
+\header{}
+
+\subsection*{Introduction [0.25 pages]}
+In this assignment we study an urn-model description of a locust swarm moving on a one-dimensional ring.
+The microscopic system consists of $N=50$ simulated locusts that move either to the left or to the right on a ring of circumference $C=0.5$ with speed $0.01$ and perception range $r=0.045$.
+Individuals switch direction either when the local majority in their perception range moves in the opposite direction or spontaneously with probability $P=0.15$ per time step.
+The macroscopic state variable is the number of left-going locusts $L\_t$ at time $t$, and we are interested in how the expected change $\Delta L(L)$ depends on the current state $L$.
+Our goal is to measure this function empirically from simulation, interpret its fixed points $L^\*$ with $\Delta L(L^\*)=0$, and fit a low-dimensional urn model to the data in order to estimate the strength of positive feedback in the swarm.
+We expect that the system shows two stable ordered states with a majority going either left or right and one unstable disordered state close to $L=N/2$, and that the fitted urn model reproduces these qualitative features.
+
+
+\subsection*{Solution Method [0.75 page]}
+We reuse the locust simulation from Assignment 7, where each locust is represented by a position $x\in[0,C)$ on a ring and a velocity $v\in\{-\mathrm{speed},+\mathrm{speed}\}$.
+In the implementation, the class \texttt{LocustSwarm} maintains arrays of positions and velocities and updates them synchronously at each time step: neighbors are detected within distance $r$ on the ring, majority-based direction changes are applied, spontaneous switches happen with probability $P$, and positions are advanced along the ring using periodic boundary conditions.
+For Task 10.1 we fix the parameters to $C=0.5$, $N=50$, $r=0.045$, $P=0.15$, and speed $0.01$ as specified in the task sheet.
+
+To measure the function $\Delta L(L)$ we run many independent simulations and only use a short time window after an initial transient.
+For each run we initialize the swarm with random positions and random initial directions, simulate $100$ time steps to allow the swarm to organize, and then record statistics for $20$ further steps.
+At each recorded step we determine $L\_{t-1}$ and $L\_t$, compute $\Delta L=L\_t-L\_{t-1}$, and add this increment to an array \texttt{delta\_sum[L\_{t-1}]} while also incrementing a counter array \texttt{count[L\_{t-1}]}. 
+We repeat this procedure for up to $50{,}000$ independent runs so that most possible values of $L$ are visited several times.
+After all runs, we obtain the empirical estimate of the average change as
+\[
+  \Delta L(L) = \frac{\texttt{delta\_sum}[L]}{\texttt{count}[L]}\,,
+\]
+whenever $\texttt{count}[L]>0$.
+The data are written to a CSV file in the \texttt{results} folder for further analysis.
+
+In the second phase we fit the swarm urn model given in the task sheet.
+We express the state in terms of the fraction of left-goers $s=L/N$ and use the model for the expected change in $s$,
+\[
+  \Delta s(s) = 4c\bigl(\varphi\sin(\pi s)-\tfrac{1}{2}\bigr)\bigl(s-\tfrac{1}{2}\bigr),
+\]
+where $c$ is a scaling constant and $\varphi\in[0,1]$ is the feedback intensity.
+From the simulation we compute the empirical $\Delta s(s)=\Delta L(L)/N$ and use non-linear least-squares (SciPy's \texttt{curve\_fit}) to estimate $c$ and $\varphi$ under the constraints $c\ge 0$ and $\varphi\in[0,1]$.
+Using the fitted parameters we generate a smooth curve of $\Delta L(L)=N\Delta s(s)$ on a fine grid and plot it together with the empirical data.
+We also compute the corresponding positive feedback probability
+\[
+  P\_{FB}(s) = \varphi\sin(\pi s)
+\]
+and plot it over $s$ to visualise how the feedback changes with the fraction of left-goers.
+
+
+\subsection*{Results [1.75 pages]}
+The empirical measurements of $\Delta L(L)$ show the expected qualitative structure of the swarm dynamics.
+For small $L$ (most locusts going to the right) the average change $\Delta L(L)$ is positive, meaning that on average more locusts start moving left during the next step and the system is pushed towards larger $L$.
+For large $L$ (most locusts going to the left) the average change is negative and the system is driven back towards smaller $L$.
+Between these regimes there are one or more values $L^\*$ where $\Delta L(L^\*)$ crosses zero.
+In the plot of $\Delta L(L)$ versus $L$ (saved as \texttt{results/task10\_deltaL\_fit.png}) these crossings can be interpreted as fixed points of the macroscopic dynamics.
+The outer zero crossings correspond to stable ordered states with a strong majority going left or right, while the central crossing close to $L=N/2$ corresponds to an unstable disordered state where small fluctuations are amplified towards one of the ordered states.
+
+Using the empirical $\Delta s(s)$ and the urn model we obtain fitted parameters $c$ and $\varphi$ that reproduce the main features of the data.
+The fitted curve (red line) closely follows the empirical scatter points over most of the range of $L$, in particular capturing the sign changes and the approximate positions of the fixed points.
+Quantitatively there are deviations near the boundaries $L\approx 0$ and $L\approx N$, where the number of samples is small and finite-size effects are stronger.
+Overall this indicates that the low-dimensional urn model provides a reasonable approximation of the average drift in the number of left-goers.
+
+The second plot (\texttt{results/task10\_PFB.png}) shows the fitted probability of positive feedback $P\_{FB}(s)$ as a function of the fraction of left-goers.
+The function is close to zero when the swarm is strongly ordered (very small or very large $s$), which means that the system is relatively stable once a clear majority has formed.
+Around $s\approx 0.5$ the feedback probability reaches its maximum, indicating that local interactions are most likely to reinforce changes when the swarm is roughly evenly split.
+This shape is consistent with an interpretation where fluctuations near the disordered state are amplified into ordered collective motion, while once a strong order is present the feedback weakens and the system mainly changes through spontaneous switches.
+
+
+\subsection*{Conclusion [0.25 pages]}
+We implemented an empirical measurement of the average change $\Delta L(L)$ in a locust swarm model and used it to calibrate an urn-model description of the macroscopic dynamics.
+The simulation confirms the existence of ordered states with a left or right majority and a disordered unstable state near $L=N/2$, and the fitted urn model reproduces these fixed points and the qualitative shape of the drift function.
+The inferred positive feedback probability $P\_{FB}(s)$ is highest near the disordered state and low in the ordered regimes, which is consistent with the idea that local alignment interactions amplify fluctuations when the swarm is undecided but stabilise the swarm once a clear direction has emerged.
+Overall, the results suggest that a simple urn model with two parameters is sufficient to capture the average behaviour of the locust swarm for the given parameter set.
+
+Reasons to fail the assignment: 
+\begin{itemize}
+    \item The PDF document exceeds the page limit 
+    \item The PDF is not submitted within the deadline
+    \item The submitted PDF does not follow the required template guidelines.
+    \item The submitted PDF does not convincingly communicate the work. Specifically:
+    \begin{itemize}
+        \item Problem statement – The core problem was not presented clearly, making it difficult to understand the motivation and relevance of the work.
+        \item Proposed solution – The suggested approach was not explained in a way that demonstrates feasibility or adequacy in addressing the problem.
+        \item Results – The reported outcomes were not sufficiently substantiated or presented convincingly, leaving uncertainty about the effectiveness of the solution.
+    \end{itemize}
+    \item Plagiarism (e.g., mindlessly copy-pasting ChatGPT)
+\end{itemize}
+
+
+% bib for references 
+\bibliographystyle{plainnat}
+\bibliography{bibliography}
+
+\end{document}

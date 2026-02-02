@@ -9,7 +9,7 @@ from typing import Tuple, List, Dict
 class LocustSwarm:
     """
     Simulates a swarm of locusts moving on a ring.
-    Each locust has a position x ∈ [0,1) and velocity v ∈ {-0.001, +0.001}
+    Each locust has a position x ∈ [0,C) and velocity v ∈ {-speed, +speed}
     """
     
     def __init__(self, N: int = 20, r: float = 0.045, P: float = 0.015, 
@@ -33,8 +33,8 @@ class LocustSwarm:
             np.random.seed(seed)
             random.seed(seed)
         
-        # Initialize positions uniformly in [0, 1)
-        self.x = np.random.uniform(0, 1, N)
+        # Initialize positions uniformly on the ring
+        self.x = np.random.uniform(0, self.C, N)
         
         # Initialize velocities: -1 or +1 (will be scaled by speed)
         self.v = np.random.choice([-1, 1], N) * speed
@@ -52,7 +52,7 @@ class LocustSwarm:
             Shortest distance on the ring
         """
         diff = abs(x1 - x2)
-        return min(diff, 1.0 - diff)
+        return min(diff, self.C - diff)
     
     def get_neighbors(self, i: int) -> List[int]:
         """
@@ -109,7 +109,7 @@ class LocustSwarm:
                 self.v[i] = -self.v[i]
         
         # Update positions
-        self.x = (self.x + self.v) % 1.0
+        self.x = (self.x + self.v) % self.C
         
         # Record number of left-going locusts
         L_t = sum(1 for v in self.v if v < 0)

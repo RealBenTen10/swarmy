@@ -1,7 +1,3 @@
-"""
-Task 9: Visualization Script
-Creates plots showing swarm performance vs swarm size.
-"""
 import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
@@ -108,7 +104,7 @@ def fit_1d_model(swarm_sizes, performances):
         a = (n * sum_xy - sum_x * sum_y) / (n * sum_x2 - sum_x * sum_x) if (n * sum_x2 - sum_x * sum_x) != 0 else 0
         b = (sum_y - a * sum_x) / n if n > 0 else 0
         
-        def linear_model(x, a_param=a, b_param=b):
+        def linear_model(x, a_param=a, b_param=b):  # pyright: ignore[reportRedeclaration]
             return a_param * x + b_param
         
         return linear_model, 'Linear', [a, b], 0.0
@@ -153,7 +149,7 @@ def fit_1d_model(swarm_sizes, performances):
                 popt, _ = curve_fit(model_func, swarm_sizes, performances, p0=[50, 1, 10], maxfev=10000)
             
             # Calculate R²
-            y_pred = model_func(swarm_sizes, *popt)
+            y_pred = model_func(swarm_sizes, *popt)  # pyright: ignore[reportPossiblyUnboundVariable]
             ss_res = np.sum((performances - y_pred)**2)
             ss_tot = np.sum((performances - np.mean(performances))**2)
             r2 = 1 - (ss_res / ss_tot) if ss_tot > 0 else 0
@@ -162,7 +158,7 @@ def fit_1d_model(swarm_sizes, performances):
                 best_r2 = r2
                 best_model = model_func
                 best_name = name
-                best_params = popt
+                best_params = popt  # pyright: ignore[reportPossiblyUnboundVariable]
         except Exception as e:
             # Skip models that fail to fit
             continue
@@ -194,7 +190,7 @@ def plot_with_model(results_df, summary_df=None):
     if model_func is not None:
         # Plot fitted model
         x_model = np.linspace(min(swarm_sizes), max(swarm_sizes), 100)
-        y_model = model_func(x_model, *params)
+        y_model = model_func(x_model, *params)  # pyright: ignore[reportOptionalIterable]
         ax.plot(x_model, y_model, 'r--', linewidth=2, 
                 label=f'Fitted Model ({model_name})\nR² = {r2:.3f}')
         
